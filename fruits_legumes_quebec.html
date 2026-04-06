@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fruits et légumes du Québec — 2e cycle</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;color:#1a1a1a;background:#f5f4f0;padding:1.5rem}
+h1{font-size:20px;font-weight:600;margin-bottom:1.2rem;color:#2c2c2a}
+.app{max-width:720px;margin:0 auto}
+.nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:1.2rem}
+.nav-btn{font-size:13px;padding:6px 14px;border-radius:20px;border:1.5px solid #ccc;background:#fff;color:#555;cursor:pointer;transition:all .18s}
+.nav-btn:hover{border-color:#888;color:#111}
+.nav-btn.active{color:#fff;border-color:transparent}
+.card{border-radius:14px;border:1px solid #ddd;overflow:hidden;background:#fff}
+.card-header{padding:18px 20px 14px;display:flex;align-items:center;gap:14px}
+.emoji{font-size:36px;line-height:1}
+.card-title{font-size:20px;font-weight:600}
+.card-sub{font-size:13px;margin-top:3px;opacity:.65}
+.card-body{padding:0 20px 20px}
+.section-label{font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;opacity:.5;margin:14px 0 7px}
+.texte{font-size:14px;line-height:1.75;background:#f8f7f4;border-radius:10px;padding:14px 16px;color:#2c2c2a}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.info-pill{font-size:12px;padding:7px 12px;border-radius:10px;border:1px solid #e0e0e0;line-height:1.4;background:#fafaf8}
+.info-pill strong{display:block;font-size:11px;font-weight:600;opacity:.5;margin-bottom:2px;text-transform:uppercase;letter-spacing:.04em}
+.questions{display:flex;flex-direction:column;gap:10px;margin-top:0}
+.q-block{border-radius:10px;border:1px solid #e0e0e0;overflow:hidden}
+.q-text{font-size:13.5px;padding:11px 14px;line-height:1.5;display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fafaf8}
+.q-choices{padding:0 14px 12px;border-top:1px solid #eee;background:#fff}
+.choice{display:flex;align-items:center;gap:8px;padding:7px 0;cursor:pointer;font-size:13px;border-bottom:1px solid #f0f0f0}
+.choice:last-child{border-bottom:none}
+.choice:hover .choice-label{color:#111}
+.choice-label{color:#555;transition:color .15s}
+.choice-radio{width:15px;height:15px;border-radius:50%;border:1.5px solid #ccc;flex-shrink:0;transition:all .15s;display:flex;align-items:center;justify-content:center}
+.choice.selected .choice-radio{border-color:#639922;background:#639922}
+.choice.selected.wrong .choice-radio{border-color:#E24B4A;background:#E24B4A}
+.choice-radio::after{content:'';width:5px;height:5px;border-radius:50%;background:#fff;opacity:0}
+.choice.selected .choice-radio::after{opacity:1}
+.feedback{font-size:12px;padding:4px 14px 10px;color:#555}
+.feedback.bon{color:#3B6D11}
+.feedback.faux{color:#A32D2D}
+.score-bar{display:flex;align-items:center;gap:10px;margin-top:14px;padding:10px 14px;border-radius:10px;background:#f5f4f0;font-size:13px;color:#444}
+.score-dots{display:flex;gap:5px}
+.dot{width:12px;height:12px;border-radius:50%;background:#ddd;transition:background .2s}
+.dot.correct{background:#639922}
+.dot.wrong{background:#E24B4A}
+</style>
+</head>
+<body>
+<div class="app">
+<h1>🌱 Fruits et légumes du Québec</h1>
+<div class="nav" id="nav"></div>
+<div id="card-area"></div>
+</div>
+<script>
+const plantes=[
+{id:0,emoji:"🥕",nom:"La carotte",type:"Légume-racine",saison:"Juillet – octobre",region:"Partout au Québec",couleur:"#BA7517",
+texte:`La carotte est un légume que beaucoup de Québécois cultivent dans leur jardin. Elle pousse sous la terre : c'est sa racine que l'on mange. Pour bien pousser, la carotte a besoin d'un sol meuble, sans trop de cailloux. On la sème directement en pleine terre au printemps, dès que le sol n'est plus gelé.\n\nAu Québec, on récolte les carottes de juillet jusqu'en octobre. Certains jardiniers les laissent même en terre après les premières gelées, car le froid les rend plus sucrées! On peut manger la carotte crue, cuite, râpée ou en soupe. Ses feuilles vertes, qui dépassent du sol, nous indiquent qu'elle est prête à être cueillie.`,
+questions:[
+{type:"choix",q:"Quelle partie de la carotte mange-t-on?",choix:["La feuille","La fleur","La racine","La tige"],bonne:2,explication:"On mange la racine de la carotte, qui pousse sous la terre."},
+{type:"vf",q:"La carotte doit être semée après les grandes chaleurs de l'été.",bonne:false,explication:"Faux. On sème la carotte au printemps, dès que le sol n'est plus gelé."},
+{type:"choix",q:"Pourquoi certains jardiniers laissent-ils les carottes en terre après les premières gelées?",choix:["Pour qu'elles grossissent encore","Pour qu'elles deviennent plus sucrées","Pour éviter les insectes","Pour les conserver plus longtemps"],bonne:1,explication:"Le froid rend les carottes plus sucrées, c'est pourquoi certains jardiniers les laissent en terre après les premières gelées."},
+]},
+{id:1,emoji:"🍓",nom:"La fraise",type:"Petit fruit",saison:"Juin – juillet",region:"Montérégie, Laurentides",couleur:"#993556",
+texte:`La fraise est le petit fruit préféré de bien des Québécois! Elle est cultivée dans de nombreuses régions de la province, surtout en Montérégie et dans les Laurentides. Les fraisiers sont des petites plantes basses qui s'étalent sur le sol. Elles produisent des fruits rouges et sucrés au début de l'été.\n\nAu Québec, la saison des fraises dure environ six semaines, de la fin juin jusqu'au début août. Beaucoup de familles vont cueillir elles-mêmes leurs fraises dans les champs : on appelle cela l'autocueillette. Les fraises fraîches se mangent nature, avec du sucre, en confiture ou sur de la crème glacée.`,
+questions:[
+{type:"choix",q:"Combien de temps dure environ la saison des fraises au Québec?",choix:["Deux semaines","Un mois","Six semaines","Toute l'été"],bonne:2,explication:"La saison des fraises dure environ six semaines, de la fin juin jusqu'au début août."},
+{type:"vf",q:"L'autocueillette signifie qu'on cueille soi-même les fruits dans les champs.",bonne:true,explication:"Vrai! L'autocueillette, c'est aller cueillir les fruits directement dans les champs."},
+{type:"choix",q:"Dans quelles régions cultive-t-on surtout les fraises au Québec?",choix:["Saguenay et Abitibi","Montérégie et Laurentides","Gaspésie et Côte-Nord","Outaouais et Estrie"],bonne:1,explication:"Les fraises sont cultivées surtout en Montérégie et dans les Laurentides."},
+]},
+{id:2,emoji:"🥦",nom:"Le brocoli",type:"Légume-fleur",saison:"Août – septembre",region:"Partout au Québec",couleur:"#3B6D11",
+texte:`Le brocoli est un légume vert que l'on reconnaît facilement à sa tête formée de petites fleurs vertes serrées. C'est justement cette tête, appelée « pomme », que l'on cueille avant que les fleurs s'ouvrent. Si on attend trop longtemps, le brocoli fleurit et devient moins bon à manger.\n\nAu Québec, le brocoli se plaît bien dans notre climat frais. On le plante au printemps et on le récolte à la fin de l'été, surtout en août et en septembre. Il est riche en vitamines et on peut le manger cru avec de la trempette, cuit à la vapeur ou dans les sautés.`,
+questions:[
+{type:"choix",q:"Quelle partie du brocoli mange-t-on?",choix:["La racine","La tige","La pomme (tête de fleurs)","Les feuilles"],bonne:2,explication:"On mange la pomme du brocoli, c'est-à-dire la tête formée de petites fleurs vertes serrées."},
+{type:"vf",q:"Il vaut mieux attendre que le brocoli fleurisse avant de le cueillir.",bonne:false,explication:"Faux! On doit cueillir le brocoli avant que les fleurs s'ouvrent, sinon il devient moins bon."},
+{type:"choix",q:"Quand récolte-t-on le brocoli au Québec?",choix:["En mai et juin","En juillet seulement","En août et septembre","En octobre et novembre"],bonne:2,explication:"Le brocoli se récolte surtout en août et en septembre au Québec."},
+]},
+{id:3,emoji:"🍅",nom:"La tomate",type:"Légume-fruit",saison:"Août – octobre",region:"Partout au Québec",couleur:"#993C1D",
+texte:`Même si la tomate est botaniquement un fruit, on la cuisine comme un légume. C'est l'un des aliments les plus cultivés dans les jardins québécois! La tomate a besoin de beaucoup de soleil et de chaleur pour bien pousser. On ne peut pas la planter dehors avant la fin mai, car elle craint le gel.\n\nIl existe des dizaines de variétés de tomates : petites tomates cerises, grosses tomates rondes, tomates allongées… Certaines sont rouges, d'autres jaunes ou même violettes! Au Québec, la récolte commence en août et peut se prolonger jusqu'aux premières gelées d'automne. On peut manger les tomates fraîches, en sauce, en soupe ou séchées.`,
+questions:[
+{type:"choix",q:"Pourquoi ne plante-t-on pas les tomates avant la fin mai au Québec?",choix:["Parce qu'elles ont besoin de peu de soleil","Parce qu'elles craignent le gel","Parce que la terre est trop sèche","Parce qu'elles poussent trop vite"],bonne:1,explication:"La tomate craint le gel, donc on attend la fin mai pour la planter à l'extérieur."},
+{type:"vf",q:"Toutes les tomates sont rouges.",bonne:false,explication:"Faux! Il existe des tomates de plusieurs couleurs : rouges, jaunes ou même violettes."},
+{type:"choix",q:"Comment appelle-t-on les petites tomates rondes?",choix:["Tomates beefsteak","Tomates allongées","Tomates cerises","Tomates italiennes"],bonne:2,explication:"Les petites tomates rondes s'appellent des tomates cerises."},
+]},
+{id:4,emoji:"🥒",nom:"Le concombre",type:"Légume-fruit",saison:"Juillet – septembre",region:"Partout au Québec",couleur:"#0F6E56",
+texte:`Le concombre est un légume long et vert qui pousse sur une plante grimpante. Au jardin, on l'installe souvent sur un treillis pour qu'il monte vers le haut et prenne moins de place. La plante aime la chaleur et le soleil, et elle produit beaucoup de concombres tout au long de l'été.\n\nAu Québec, on récolte les concombres de juillet à septembre. Il est important de les cueillir régulièrement, car s'ils restent trop longtemps sur la plante, ils deviennent jaunes et leurs graines grossissent. Le concombre contient beaucoup d'eau, ce qui en fait un aliment très rafraîchissant. On le mange surtout cru, en salade ou avec de la trempette.`,
+questions:[
+{type:"choix",q:"Pourquoi installe-t-on souvent le concombre sur un treillis?",choix:["Pour le protéger du froid","Pour qu'il reçoive plus de pluie","Pour qu'il monte et prenne moins de place","Pour qu'il soit plus facile à arroser"],bonne:2,explication:"On installe le concombre sur un treillis pour qu'il grimpe vers le haut et prenne moins de place au sol."},
+{type:"vf",q:"Un concombre laissé trop longtemps sur la plante reste vert et bon à manger.",bonne:false,explication:"Faux. Si on attend trop longtemps, le concombre devient jaune et ses graines grossissent."},
+{type:"choix",q:"Quelle qualité du concombre en fait un aliment rafraîchissant?",choix:["Il est riche en vitamines","Il contient beaucoup d'eau","Il pousse à l'ombre","Il est très sucré"],bonne:1,explication:"Le concombre contient beaucoup d'eau, ce qui en fait un aliment très rafraîchissant."},
+]},
+{id:5,emoji:"🎃",nom:"La citrouille",type:"Courge",saison:"Septembre – octobre",region:"Montérégie, Centre-du-Québec",couleur:"#854F0B",
+texte:`La citrouille est une grande courge orange que les Québécois cultivent surtout pour l'Halloween, mais aussi pour la cuisiner! Sa plante est immense : ses tiges rampent sur plusieurs mètres au sol et ses feuilles sont très grandes. La citrouille a besoin de beaucoup d'espace pour pousser.\n\nOn plante les graines de citrouille à la fin du printemps, et la récolte se fait à l'automne, en septembre et en octobre. Au Québec, on va souvent choisir sa citrouille directement dans les champs lors d'activités d'autocueillette. La chair orangée de la citrouille est délicieuse en soupe, en tarte ou en muffins.`,
+questions:[
+{type:"choix",q:"À quelle période récolte-t-on la citrouille au Québec?",choix:["En juin et juillet","En juillet et août","En septembre et octobre","En novembre et décembre"],bonne:2,explication:"La citrouille se récolte à l'automne, en septembre et en octobre."},
+{type:"vf",q:"La plante de citrouille prend peu de place dans le jardin.",bonne:false,explication:"Faux! La citrouille a besoin de beaucoup d'espace : ses tiges rampent sur plusieurs mètres."},
+{type:"choix",q:"En plus de la décoration pour l'Halloween, comment peut-on utiliser la citrouille?",choix:["On ne peut que la décorer","On peut la cuisiner en soupe ou en tarte","On peut seulement manger ses graines","Elle sert uniquement à faire des jus"],bonne:1,explication:"La chair de la citrouille est délicieuse en soupe, en tarte ou en muffins."},
+]},
+{id:6,emoji:"🧅",nom:"L'oignon",type:"Légume-bulbe",saison:"Août – septembre",region:"Partout au Québec",couleur:"#533A1B",
+texte:`L'oignon est l'un des légumes les plus utilisés dans la cuisine québécoise. C'est un légume-bulbe : on mange la partie renflée qui pousse sous la terre. Il existe plusieurs sortes d'oignons : les oignons jaunes, les oignons rouges et les oignons verts (aussi appelés « échalotes vertes » au Québec).\n\nOn plante les oignons très tôt au printemps, car ils aiment les températures fraîches. Quand les tiges vertes tombent et sèchent, c'est signe que l'oignon est prêt à être récolté. Au Québec, la récolte se fait surtout en août et en septembre. Les oignons se conservent très bien dans un endroit frais et sec pendant plusieurs mois.`,
+questions:[
+{type:"choix",q:"Quelle partie de l'oignon mange-t-on?",choix:["La fleur","Le bulbe (partie renflée sous la terre)","Les racines","Les feuilles séchées"],bonne:1,explication:"L'oignon est un légume-bulbe : on mange la partie renflée qui pousse sous la terre."},
+{type:"vf",q:"Quand les tiges vertes de l'oignon tombent et sèchent, c'est le signe qu'il est prêt à être récolté.",bonne:true,explication:"Vrai! Les tiges qui tombent et sèchent indiquent que l'oignon est mûr."},
+{type:"choix",q:"Comment appelle-t-on les oignons verts au Québec?",choix:["Poireaux","Échalotes vertes","Aulx","Navets"],bonne:1,explication:"Au Québec, les oignons verts sont souvent appelés échalotes vertes."},
+]},
+{id:7,emoji:"🥔",nom:"La pomme de terre",type:"Légume-tubercule",saison:"Août – octobre",region:"Portneuf, Centre-du-Québec, Île-d'Orléans",couleur:"#5F5E5A",
+texte:`La pomme de terre est l'un des légumes les plus importants cultivés au Québec. La région de Portneuf est d'ailleurs reconnue pour la qualité de ses pommes de terre! Ce légume pousse sous la terre : on mange son tubercule, c'est-à-dire une partie renflée de la racine qui emmagasine les réserves de la plante.\n\nOn plante des morceaux de pommes de terre au printemps, après les dernières gelées. La plante produit de jolies fleurs blanches ou mauves pendant l'été. En août et septembre, on peut commencer à creuser doucement la terre pour découvrir les tubercules cachés. La pomme de terre se mange bouillie, en purée, rôtie au four ou en soupe. Elle se conserve plusieurs mois dans un endroit frais et sombre.`,
+questions:[
+{type:"choix",q:"Quelle partie de la pomme de terre mange-t-on?",choix:["La fleur","La feuille","Le tubercule","La tige"],bonne:2,explication:"On mange le tubercule de la pomme de terre, une partie renflée de la racine qui pousse sous la terre."},
+{type:"vf",q:"La pomme de terre produit des fleurs pendant l'été.",bonne:true,explication:"Vrai! La plante de pomme de terre produit de jolies fleurs blanches ou mauves pendant l'été."},
+{type:"choix",q:"Quelle région du Québec est reconnue pour la qualité de ses pommes de terre?",choix:["La Gaspésie","L'Abitibi","Portneuf","Les Laurentides"],bonne:2,explication:"La région de Portneuf est reconnue pour la qualité de ses pommes de terre."},
+]},
+];
+
+let current=0;
+let answers={};
+
+function renderNav(){
+  const nav=document.getElementById('nav');
+  nav.innerHTML=plantes.map((p,i)=>`<button class="nav-btn${i===current?' active':''}" style="${i===current?'background:'+p.couleur+';':''}" onclick="go(${i})">${p.emoji} ${p.nom.replace('La ','').replace('Le ','').replace("L'",'')}</button>`).join('');
+}
+
+function renderCard(){
+  const p=plantes[current];
+  const col=p.couleur;
+  const ans=answers[p.id]||{};
+  const total=p.questions.length;
+  const correct=Object.values(ans).filter(a=>a.correct).length;
+
+  let qHtml=p.questions.map((q,qi)=>{
+    const a=ans[qi];
+    const choix=q.type==='vf'?['Vrai','Faux']:q.choix;
+    const bonne=q.type==='vf'?(q.bonne?0:1):q.bonne;
+    let choixHtml=choix.map((c,ci)=>{
+      let cls='choice';
+      if(a&&a.selected===ci){cls+=' selected';if(!a.correct)cls+=' wrong';}
+      return `<div class="${cls}" onclick="answer(${qi},${ci},${bonne})">
+        <div class="choice-radio"></div>
+        <span class="choice-label">${c}</span>
+      </div>`;
+    }).join('');
+    let fb='';
+    if(a){fb=`<div class="feedback ${a.correct?'bon':'faux'}">${a.correct?'✓ Bonne réponse!':'✗ '+q.explication}</div>`;}
+    return `<div class="q-block">
+      <div class="q-text"><span>${qi+1}. ${q.q}</span></div>
+      <div class="q-choices">${choixHtml}</div>
+      ${fb}
+    </div>`;
+  }).join('');
+
+  let scoreHtml='';
+  if(Object.keys(ans).length>0){
+    const dots=p.questions.map((_,qi)=>{
+      const a=ans[qi];
+      if(!a)return `<div class="dot"></div>`;
+      return `<div class="dot ${a.correct?'correct':'wrong'}"></div>`;
+    }).join('');
+    scoreHtml=`<div class="score-bar"><div class="score-dots">${dots}</div><span>${correct} / ${total} bonne${correct>1?'s':''} réponse${correct>1?'s':''}</span></div>`;
+  }
+
+  document.getElementById('card-area').innerHTML=`<div class="card">
+    <div class="card-header" style="background:${col}18;border-bottom:1px solid ${col}33">
+      <div class="emoji">${p.emoji}</div>
+      <div>
+        <div class="card-title" style="color:${col}">${p.nom}</div>
+        <div class="card-sub">${p.type}</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="section-label">À lire</div>
+      <div class="texte">${p.texte.replace(/\n\n/g,'<br><br>')}</div>
+      <div class="info-grid">
+        <div class="info-pill"><strong>Saison de récolte</strong>${p.saison}</div>
+        <div class="info-pill"><strong>Régions principales</strong>${p.region}</div>
+      </div>
+      <div class="section-label" style="margin-top:18px">Questions de compréhension</div>
+      <div class="questions">${qHtml}</div>
+      ${scoreHtml}
+    </div>
+  </div>`;
+}
+
+function go(i){current=i;renderNav();renderCard();window.scrollTo(0,0);}
+
+function answer(qi,selected,bonne){
+  const p=plantes[current];
+  if(!answers[p.id])answers[p.id]={};
+  if(answers[p.id][qi])return;
+  answers[p.id][qi]={selected,correct:selected===bonne};
+  renderCard();
+}
+
+renderNav();
+renderCard();
+</script>
+</body>
+</html>
